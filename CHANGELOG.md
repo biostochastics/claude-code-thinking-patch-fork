@@ -15,7 +15,8 @@ This document tracks minified identifier changes between Claude Code versions.
 
 | Version | Component | React | Box | Text | ThinkingContent | Gate | Install |
 |---------|-----------|-------|-----|------|-----------------|------|---------|
-| **v2.1.302** | `Ds` (+ `ci` narration) | `e`/`r` (jsx/jsxs) | `s` | `n` | `Va` (prose) | case-level `!W&&!M` | native installer / npm (binary) |
+| **v2.1.318** | `dr` (+ `Cl` narration) | `e`/`r` (jsx/jsxs) | `s` | `n` | `Bl` (prose) | case-level `!F&&!C` | native installer / npm (binary) |
+| v2.1.302 | `Ds` (+ `ci` narration) | `e`/`r` (jsx/jsxs) | `s` | `n` | `Va` (prose) | case-level `!W&&!M` | native installer / npm (binary) |
 | v2.1.289 | `Ss` (+ `Za` narration) | `e`/`r` (jsx/jsxs) | `s` | `n` | `oa` (prose) | case-level `!U&&!R` | native installer / npm (binary) |
 | v2.1.204 | `Rer` | `Ste` (jsx runtime) | `A` | `h` | `Kf` (multi-line) | case-level `!cit&&!BY` | npm (binary) |
 | v2.1.145 | `NA6` | `nJH` | `B` | `V` | `eA` | `Le5` | npm (binary) |
@@ -83,6 +84,31 @@ function co2({param:{thinking:A}...}) { ... Vs.default.createElement(...) }
 Patches using exact string matching must be updated for each version.
 
 ---
+
+## v2.1.318 (native installer / npm, binary)
+
+**Identifier rotation of v2.1.302.** Same pipeline, same bytecode build, same patch set. All renames are same-length.
+
+| Role | v2.1.302 | v2.1.318 |
+|------|----------|----------|
+| Setting gate | `edn(){return ut()...}` | `iFn(){return gt()...}` |
+| Case guard (transcript / verbose) | `!W&&!M` | `!F&&!C` |
+| Ordinary renderer | `Ds` | `dr` |
+| Narration renderer / predicate | `ci` / `e4e` | `Cl` / `Iat` |
+| Prose renderer | `Va` | `Bl` |
+| Content node variable | `j=` | `H=` (new: the swap's left-hand side changed too) |
+| ∴ glyph variable | `$1t` | `Won` |
+
+Hit counts: 2873 `@bytecode` pragmas, 2869 of 3116 module records carry bytecode, 1 setting gate, 2 case guards, 1 content node, 1 label. Verified with a pty capture (🍑 label + round peach border) and a `--restore` round trip (byte-identical `__BUN`).
+
+**Patching the running version.** The patcher rewrites the binary in place. When the target is the version your current session runs, patch a copy and move it over the original instead (`mv` gives a new inode, so running sessions keep the old mapping):
+
+```bash
+cp ~/.local/share/claude/versions/2.1.318 /tmp/claude-patch
+node patch-thinking-v2.1.318-custom-peach.js --target=/tmp/claude-patch --yes
+cp /tmp/claude-patch.bytecode-ptrs.json ~/.local/share/claude/versions/2.1.318.bytecode-ptrs.json
+mv /tmp/claude-patch ~/.local/share/claude/versions/2.1.318
+```
 
 ## v2.1.302 (native installer / npm, binary)
 
@@ -1273,7 +1299,8 @@ grep 'hideInTranscript' cli.js
 
 | Date | Version | Notes |
 |------|---------|-------|
-| 2026-10-16 | **v2.1.302** | Pure identifier rotation of v2.1.289 (`edn`/`ut`/`Ds`/`ci`/`Va`/`$1t`, case guard `!W&&!M`). Same bytecode-aware patch set; verified by pty capture and `--restore` round trip |
+| 2026-11-05 | **v2.1.318** | Identifier rotation of v2.1.302 (`iFn`/`gt`/`dr`/`Cl`/`Bl`/`Won`, case guard `!F&&!C`, content node `H=`). Same bytecode-aware patch set; verified by pty capture and `--restore` round trip |
+| 2026-10-16 | v2.1.302 | Pure identifier rotation of v2.1.289 (`edn`/`ut`/`Ds`/`ci`/`Va`/`$1t`, case guard `!W&&!M`). Same bytecode-aware patch set; verified by pty capture and `--restore` round trip |
 | 2026-10-04 | v2.1.289 | **Two-renderer pipeline**: `Ss` (ordinary thinking, gated by `!U&&!R`) and new `Za` (narration summaries, ungated). Setting gate renamed `Smi`→`pCn`, settings accessor `Bn`→`lt`, glyph `OQo`→`nEt`. Standard/Custom apply 2 patches (the old `if(!fco)` hardening is dropped since empty blocks would render as empty boxes); Custom Peach adds a round peach (`#ffc27a`) border + paddingX around the `oa` prose renderer and the 🍑 label (4 total). Patchers now detect the native installer at `~/.local/share/claude/versions/`. **Binary ships JSC bytecode**: source edits are inert until the `@bytecode` pragma is blanked and the module-graph bytecode pointers are zeroed (sidecar JSON backup, `--restore` reverts). Mods (v2.1.287+) have no thinking render site, so the byte patch remains the only way to restyle |
 | 2026-07-08 | v2.1.204 | **Architectural rewrite**: new `Smi`/`WGl`/`GGl` request-side pipeline, `Rer` renderer, JSX-runtime (`Ste.jsx`), case-level guard replaces gate function, single-copy `__BUN` bundle, `hideInTranscript` removed. Standard/Custom apply 3 patches; Custom Peach adds a real single-line peach (`#ffc27a`) border box + 🍑 emoji label + forced multi-line (5 total). Uses hex color (not named "red") because some terminal themes remap named ANSI colors. `Kf` is a syntax-highlighter wrapper — content color inside is dominated by the highlighter, so the visual budget goes on the outer Box border |
 | 2026-04-28 | v2.1.121 | New identifiers (K96/c$H/dW5), pure rotation, gate fix, peach styling, force `thinking.display="summarized"` |
