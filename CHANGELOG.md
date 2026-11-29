@@ -15,7 +15,8 @@ This document tracks minified identifier changes between Claude Code versions.
 
 | Version | Component | React | Box | Text | ThinkingContent | Gate | Install |
 |---------|-----------|-------|-----|------|-----------------|------|---------|
-| **v2.1.318** | `dr` (+ `Cl` narration) | `e`/`r` (jsx/jsxs) | `s` | `n` | `Bl` (prose) | case-level `!F&&!C` | native installer / npm (binary) |
+| **v2.1.332** | `Ir` (+ `zd` narration) | `e`/`o` (jsx/jsxs) | `g` | `n` | `Uc` (prose) | case-level `!N&&!b` + fold `H8o` | native installer / npm (binary) |
+| v2.1.318 | `dr` (+ `Cl` narration) | `e`/`r` (jsx/jsxs) | `s` | `n` | `Bl` (prose) | case-level `!F&&!C` | native installer / npm (binary) |
 | v2.1.302 | `Ds` (+ `ci` narration) | `e`/`r` (jsx/jsxs) | `s` | `n` | `Va` (prose) | case-level `!W&&!M` | native installer / npm (binary) |
 | v2.1.289 | `Ss` (+ `Za` narration) | `e`/`r` (jsx/jsxs) | `s` | `n` | `oa` (prose) | case-level `!U&&!R` | native installer / npm (binary) |
 | v2.1.204 | `Rer` | `Ste` (jsx runtime) | `A` | `h` | `Kf` (multi-line) | case-level `!cit&&!BY` | npm (binary) |
@@ -84,6 +85,53 @@ function co2({param:{thinking:A}...}) { ... Vs.default.createElement(...) }
 Patches using exact string matching must be updated for each version.
 
 ---
+
+## v2.1.332 (native installer / npm, binary)
+
+**Rotated identifiers plus two structural changes since v2.1.318.** Same bytecode build and same pipeline, but the v2.1.318 patch set alone no longer shows thinking.
+
+| Role | v2.1.318 | v2.1.332 |
+|------|----------|----------|
+| Setting gate | `iFn(){return gt()...}` | `yUr(){return Rt()...}` |
+| Case guard (transcript / verbose) | `!F&&!C` | `!N&&!b` |
+| Ordinary renderer | `dr` | `Ir` |
+| Narration renderer / predicate | `Cl` / `Iat` | `zd` / `rPe` |
+| Prose renderer | `Bl` | `Uc` |
+| Box / jsxs | `s` / `r` | `g` / `o` |
+| Content node variable | `H=` | `K=` |
+| ∴ glyph variable | `Won` | `QQn` |
+| Summary fold | (none) | `H8o` |
+
+**1. Summary fold (new patch, all three variants).** Since v2.1.319 the transcript grouping folds each thinking message into a "Thought for Ns" summary row, so the renderer never receives it. `H8o(e)` picks the messages to fold and returns `{message, memo}`; it already returns `undefined` for blank thinking. Making that early return unconditional keeps every thinking block as its own row:
+
+```js
+// before
+if(g.blank)return;return{message:e,memo:g}
+// after (same length)
+if(!0     )return;return{message:e,memo:g}
+```
+
+**2. Renderer layout (custom-peach).** `Ir` no longer builds its own label box. It hands `glyph`, `dimColor` and `aria-label` to a shared row component (`Hi`), with the glyph set by `j=QQn`. There is no label JSX left to shrink, so the 11 bytes for the emoji literal come from `let Z=c||f;`, which is unused once the compact branch is gone. Both edits are therefore one patch:
+
+```js
+// before
+let Z=c||f;v=Hi;q=b;j=QQn;H=!0;V="thinking:";S=g;U="column";N=1;K=Z?e(Uc,{dimColor:!0,capProseWidth:!0,children:B.trim()}):e(n,{dimColor:!0,italic:!0,children:B.trim().replace(/\s+/g," ")})
+// after (same length)
+v=Hi;q=b;j="\uD83C\uDF51";H=!0;V="thinking:";S=g;U="column";N=1;K=e(g,{borderStyle:"round",borderColor:"#ffc27a",paddingX:1,children:e(Uc,{dimColor:!0,capProseWidth:!0,children:B.trim()})})
+```
+
+The `aria-label` stays, unlike v2.1.318 where it was dropped to make room.
+
+Hit counts: 3666 `@bytecode` pragmas, 3663 of 3914 module records carry bytecode, 1 setting gate, 2 case guards, 1 summary fold, 1 renderer site. Verified with pty captures of the standard build (∴ row with the thinking text, no "Thought for" row) and the custom-peach build (🍑 label + round peach border), and a `--restore` round trip for each variant (byte-identical binary).
+
+**Startup cost.** Clearing the bytecode makes Bun compile the bundle from source on every start. Measured on an i7-6600U laptop, `claude --help` takes 0.18 s unpatched and 1.1 s patched, and a full session start loads more modules than that. If scripts or other tools start `claude` often, keep the installed binary unpatched and run a patched copy for interactive use:
+
+```bash
+mkdir -p ~/.local/share/claude/patched
+cp ~/.local/share/claude/versions/2.1.332 ~/.local/share/claude/patched/2.1.332-thinking
+node patch-thinking-v2.1.332-custom-peach.js --target="$HOME/.local/share/claude/patched/2.1.332-thinking" --yes
+alias claude="$HOME/.local/share/claude/patched/2.1.332-thinking"
+```
 
 ## v2.1.318 (native installer / npm, binary)
 
@@ -1299,7 +1347,8 @@ grep 'hideInTranscript' cli.js
 
 | Date | Version | Notes |
 |------|---------|-------|
-| 2026-11-05 | **v2.1.318** | Identifier rotation of v2.1.302 (`iFn`/`gt`/`dr`/`Cl`/`Bl`/`Won`, case guard `!F&&!C`, content node `H=`). Same bytecode-aware patch set; verified by pty capture and `--restore` round trip |
+| 2026-11-29 | **v2.1.332** | Rotated identifiers (`yUr`/`Rt`/`Ir`/`zd`/`Uc`/`QQn`, case guard `!N&&!b`, content node `K=`) plus a new summary-fold bypass (`H8o`) in all variants; custom-peach is one combined renderer patch because the glyph moved to a shared row component. Verified by pty capture (standard and custom-peach) and `--restore` round trip |
+| 2026-11-05 | v2.1.318 | Identifier rotation of v2.1.302 (`iFn`/`gt`/`dr`/`Cl`/`Bl`/`Won`, case guard `!F&&!C`, content node `H=`). Same bytecode-aware patch set; verified by pty capture and `--restore` round trip |
 | 2026-10-16 | v2.1.302 | Pure identifier rotation of v2.1.289 (`edn`/`ut`/`Ds`/`ci`/`Va`/`$1t`, case guard `!W&&!M`). Same bytecode-aware patch set; verified by pty capture and `--restore` round trip |
 | 2026-10-04 | v2.1.289 | **Two-renderer pipeline**: `Ss` (ordinary thinking, gated by `!U&&!R`) and new `Za` (narration summaries, ungated). Setting gate renamed `Smi`→`pCn`, settings accessor `Bn`→`lt`, glyph `OQo`→`nEt`. Standard/Custom apply 2 patches (the old `if(!fco)` hardening is dropped since empty blocks would render as empty boxes); Custom Peach adds a round peach (`#ffc27a`) border + paddingX around the `oa` prose renderer and the 🍑 label (4 total). Patchers now detect the native installer at `~/.local/share/claude/versions/`. **Binary ships JSC bytecode**: source edits are inert until the `@bytecode` pragma is blanked and the module-graph bytecode pointers are zeroed (sidecar JSON backup, `--restore` reverts). Mods (v2.1.287+) have no thinking render site, so the byte patch remains the only way to restyle |
 | 2026-07-08 | v2.1.204 | **Architectural rewrite**: new `Smi`/`WGl`/`GGl` request-side pipeline, `Rer` renderer, JSX-runtime (`Ste.jsx`), case-level guard replaces gate function, single-copy `__BUN` bundle, `hideInTranscript` removed. Standard/Custom apply 3 patches; Custom Peach adds a real single-line peach (`#ffc27a`) border box + 🍑 emoji label + forced multi-line (5 total). Uses hex color (not named "red") because some terminal themes remap named ANSI colors. `Kf` is a syntax-highlighter wrapper — content color inside is dominated by the highlighter, so the visual budget goes on the outer Box border |
