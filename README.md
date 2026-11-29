@@ -17,11 +17,11 @@ Make Claude Code's thinking blocks visible by default without pressing `ctrl+o`.
 # Check your version
 claude --version
 
-# v2.1.318 (latest — native installer or npm binary; custom-peach recommended)
-node patch-thinking-v2.1.318-custom-peach.js
+# v2.1.332 (latest — native installer or npm binary; custom-peach recommended)
+node patch-thinking-v2.1.332-custom-peach.js
 
-# v2.1.302 (previous)
-# node patch-thinking-v2.1.302-custom-peach.js
+# v2.1.318 (previous)
+# node patch-thinking-v2.1.318-custom-peach.js
 
 # Older versions with cli.js format
 # node patch-thinking-v2.1.112-custom-peach.js
@@ -67,7 +67,8 @@ claude --version
 
 | Version | Patches | Install Method |
 |---------|---------|----------------|
-| **v2.1.318** | Standard, Custom, Custom Peach (binary; identifier rotation of v2.1.302, same bytecode-aware patch set, reversible with `--restore`) | native installer or `npm install -g` |
+| **v2.1.332** | Standard, Custom, Custom Peach (binary; rotated identifiers plus two structural changes: thinking is folded into a "Thought for Ns" summary row unless patched, and the renderer takes its glyph from a shared row component. Reversible with `--restore`) | native installer or `npm install -g` |
+| v2.1.318 | Standard, Custom, Custom Peach (binary; identifier rotation of v2.1.302, same bytecode-aware patch set, reversible with `--restore`) | native installer or `npm install -g` |
 | v2.1.302 | Standard, Custom, Custom Peach (binary; same pipeline and patch set as v2.1.289 with rotated identifiers; bytecode cleared, reversible with `--restore`) | native installer or `npm install -g` |
 | v2.1.289 | Standard, Custom, Custom Peach (binary; round peach `#ffc27a` border + 🍑 emoji label + forced multi-line in custom-peach). Also detects the native installer (`~/.local/share/claude/versions/`). The binary ships precompiled bytecode, so the patcher also clears Bun's bytecode pointers (reversible with `--restore`). The official `showThinkingSummaries: true` setting now covers patch #1 on its own | native installer or `npm install -g` |
 | v2.1.204 | Standard, Custom, Custom Peach (binary; peach `#ffc27a` border box + 🍑 emoji label + forced multi-line in custom-peach) | `npm install -g` |
@@ -132,7 +133,7 @@ Updates overwrite patches. Re-apply after updating:
 
 ```bash
 claude --version
-node patch-thinking-v2.1.318-custom-peach.js
+node patch-thinking-v2.1.332-custom-peach.js
 ```
 
 ---
@@ -191,9 +192,10 @@ See [CHANGELOG.md](CHANGELOG.md) for version-specific technical details.
 ## Files
 
 ```
-patch-thinking-v2.1.318.js              # Latest standard (binary — native installer or npm)
-patch-thinking-v2.1.318-custom.js       # Latest custom (binary — parity with standard)
-patch-thinking-v2.1.318-custom-peach.js # Latest custom-peach (binary, recommended)
+patch-thinking-v2.1.332.js              # Latest standard (binary — native installer or npm)
+patch-thinking-v2.1.332-custom.js       # Latest custom (binary — parity with standard)
+patch-thinking-v2.1.332-custom-peach.js # Latest custom-peach (binary, recommended)
+patch-thinking-v2.1.318-*.js            # Previous binary triplet
 patch-thinking-v2.1.302-*.js            # Previous binary triplet
 patch-thinking-v2.1.289-*.js            # Previous binary triplet (first bytecode-aware patcher)
 patch-thinking-v2.1.204-*.js            # Previous binary triplet (architectural rewrite)
@@ -233,4 +235,4 @@ Provided as-is for educational purposes. Use at your own risk.
 
 ---
 
-**Last updated:** 2026-11-05 · **Latest:** v2.1.318 (binary — native installer or npm; identifier rotation of v2.1.302)
+**Last updated:** 2026-11-29 · **Latest:** v2.1.332 (binary — native installer or npm; adds the summary-fold bypass)
